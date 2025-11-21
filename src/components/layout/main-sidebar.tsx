@@ -24,6 +24,7 @@ import {
   CalendarCheck,
   Fingerprint,
   Camera,
+  ClipboardList,
 } from "lucide-react";
 
 const navItems = [
@@ -45,6 +46,7 @@ const studentNavItems = [
 const facultyNavItems = [
     { href: "/faculty/login", label: "Faculty Login", icon: GraduationCap },
     { href: "/faculty/mark-attendance", label: "Generate QR", icon: QrCode },
+    { href: "/faculty/view-attendance", label: "View Attendance", icon: ClipboardList },
 ]
 
 const authNavItems = [
