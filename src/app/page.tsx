@@ -62,11 +62,10 @@ export default function Home() {
     <div className="space-y-8">
       <div className="p-8 rounded-lg bg-card border shadow-sm">
         <h1 className="font-headline text-3xl font-bold tracking-tight text-primary">
-          Welcome to FirebaseZen
+          Welcome to SmartG Attendance System
         </h1>
         <p className="mt-2 text-muted-foreground">
-          Explore the power of Firebase. This application is a demonstration of
-          various Firebase features integrated seamlessly with Next.js.
+          This is a smart attendance system built with Firebase and Next.js.
         </p>
       </div>
 

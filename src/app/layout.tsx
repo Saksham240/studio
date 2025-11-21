@@ -4,8 +4,8 @@ import { AppLayout } from '@/components/layout/app-layout';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'FirebaseZen',
-  description: 'A showcase of Firebase features, built with Firebase Studio.',
+  title: 'SmartG Attendance System',
+  description: 'A smart attendance system built with Firebase Studio.',
 };
 
 export default function RootLayout({
