@@ -4,7 +4,7 @@ import { AppLayout } from '@/components/layout/app-layout';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'SmartG Attendance System',
+  title: 'Smart Attendance System for GEHU',
   description: 'A smart attendance system built with Firebase Studio.',
 };
 
