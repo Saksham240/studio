@@ -1,0 +1,124 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the FirebaseZen application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User's display name."
+        },
+        "creationTimestamp": {
+          "type": "string",
+          "description": "Timestamp of when the user account was created.",
+          "format": "date-time"
+        },
+        "lastSignInTimestamp": {
+          "type": "string",
+          "description": "Timestamp of the user's last sign-in.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "creationTimestamp"
+      ]
+    },
+    "QRCode": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "QRCode",
+      "type": "object",
+      "description": "Represents a dynamic QR code and its associated metadata.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the QRCode entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N QRCode)"
+        },
+        "destinationUrl": {
+          "type": "string",
+          "description": "The URL that the QR code redirects to.",
+          "format": "uri"
+        },
+        "creationTimestamp": {
+          "type": "string",
+          "description": "Timestamp of when the QR code was created.",
+          "format": "date-time"
+        },
+        "usageCount": {
+          "type": "number",
+          "description": "Number of times the QR code has been scanned."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "destinationUrl",
+        "creationTimestamp",
+        "usageCount"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile information. Access is restricted to the user themselves based on their unique user ID. Includes denormalized userId for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/qrcodes/{qrCodeId}",
+        "definition": {
+          "entityName": "QRCode",
+          "schema": {
+            "$ref": "#/backend/entities/QRCode"
+          },
+          "description": "Stores QR codes associated with a specific user. Ensures that only the owner can access their QR codes. Includes denormalized userId for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user, indicating ownership."
+            },
+            {
+              "name": "qrCodeId",
+              "description": "The unique identifier for the QR code."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "This Firestore structure is designed to ensure that users must be authenticated before accessing any data within the application. This is enforced by requiring authentication in the security rules for all collections. The structure is optimized for the FirebaseZen application, focusing on secure storage and retrieval of user data and QR code information.\n\nThe core principle is **Authorization Independence**. Each collection ensures that all authorization checks can be performed without needing to `get()` data from parent documents, which is crucial for maintaining the integrity of atomic operations and simplifying security rules.\n\n1.  **User Data:** The `users/{userId}` collection stores user profiles. Access is restricted to the user themselves.\n2.  **QR Codes:** The `users/{userId}/qrcodes/{qrCodeId}` collection stores QR codes owned by a specific user. This structure ensures that each user can only access their own QR codes. The `userId` is present in the path so that security rules can validate that `request.auth.uid == userId`.\n\nThis design ensures a secure, scalable, and easily maintainable data structure for the FirebaseZen application. It adheres to the principles of Authorization Independence and promotes clear, enforceable security rules."
+  }
+}

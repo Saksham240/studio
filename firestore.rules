@@ -1,0 +1,135 @@
+/**
+ * Core Philosophy: This ruleset enforces a strict, authenticated user-ownership model.
+ * All access to any data requires a user to be signed in. Users are completely
+ * siloed and can only ever access their own data.
+ *
+ * Data Structure: All data is nested under the `/users/{userId}` collection. A user's
+ * profile is stored at `/users/{userId}`, and all their associated data, such as
+ * QR codes, are stored in subcollections like `/users/{userId}/qrcodes/{qrCodeId}`.
+ *
+ * Key Security Decisions:
+ * - Unauthenticated access is denied everywhere.
+ * - Listing the top-level `/users` collection is explicitly forbidden to prevent
+ *   user enumeration attacks.
+ * - All create, update, and delete operations are restricted to the document owner.
+ *
+ * Denormalization for Authorization: To ensure fast and secure authorization, documents
+ * within a user's data tree (e.g., a QRCode) must contain a `userId` field that
+ * mirrors the `{userId}` from the path. This allows rules to validate ownership
+ * without performing costly lookups on parent documents.
+ *
+ * Structural Segregation: This pattern is not used as there is no concept of
+ * public vs. private data in this model; all data is private to its owner.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ------------------------------------------------------------------------
+    // Helper Functions
+    // ------------------------------------------------------------------------
+
+    /**
+     * Returns true if the user is authenticated. This is the baseline for all
+     * operations.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Returns true if the authenticated user's UID matches the provided userId.
+     * This is the primary function for enforcing document ownership.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Returns true if the document being accessed already exists.
+     * CRITICAL for safe update/delete operations.
+     */
+    function isExistingDoc() {
+      return resource != null;
+    }
+
+    /**
+     * Returns true if the user is the owner of an existing document.
+     * A common requirement for update and delete operations.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && isExistingDoc();
+    }
+
+    /**
+     * Validates that the user's root document contains an `id` field that
+     * matches the user's UID upon creation. Enforces relational integrity.
+     */
+    function isValidUserDocOnCreate(userId) {
+      return request.resource.data.id == userId;
+    }
+
+    /**
+     * Enforces that the `id` field on a user document is immutable.
+     * Prevents the core link between the document and the user's auth UID
+     * from being broken.
+     */
+    function isImmutableUserId() {
+      return request.resource.data.id == resource.data.id;
+    }
+
+    /**
+     * Validates that a new QRCode document contains a `userId` field that
+     * matches the owner's UID in the path. Enforces relational integrity.
+     */
+    function isValidQRCodeOnCreate(userId) {
+      return request.resource.data.userId == userId;
+    }
+
+    /**
+     * Enforces that the `userId` field on a QRCode document is immutable.
+     * Prevents a QR code from being reassigned to another user.
+     */
+    function isImmutableQRCodeOwner() {
+      return request.resource.data.userId == resource.data.userId;
+    }
+
+    // ------------------------------------------------------------------------
+    // Collection Rules
+    // ------------------------------------------------------------------------
+
+    /**
+     * @description Controls access to a user's own profile document.
+     * @path /users/{userId}
+     * @allow A signed-in user (auth.uid='user_abc') can (get) their own document at `/users/user_abc`.
+     * @allow A signed-in user (auth.uid='user_abc') can (create) their own profile document at `/users/user_abc`, if it includes `id: 'user_abc'`.
+     * @deny A user (auth.uid='user_abc') cannot (get) another user's profile at `/users/user_xyz`.
+     * @deny Any user, signed-in or not, cannot (list) the `/users` collection to prevent user enumeration.
+     * @principle Restricts access to a user's own data tree and prevents user enumeration.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && isValidUserDocOnCreate(userId);
+      allow update: if isExistingOwner(userId) && isImmutableUserId();
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description Controls access to QR codes owned by a specific user.
+       * @path /users/{userId}/qrcodes/{qrCodeId}
+       * @allow A user (auth.uid='user_abc') can (list) their own QR codes from `/users/user_abc/qrcodes`.
+       * @allow A user (auth.uid='user_abc') can (create) a new QR code at `/users/user_abc/qrcodes/qr_123` if the document data includes `userId: 'user_abc'`.
+       * @deny A user (auth.uid='user_abc') cannot (get) or (list) QR codes from another user's collection at `/users/user_xyz/qrcodes`.
+       * @deny A user cannot (create) a QR code in their own collection with a mismatched `userId` field (e.g., `userId: 'user_xyz'`).
+       * @principle Enforces document ownership for all operations and validates relational integrity on writes.
+       */
+      match /qrcodes/{qrCodeId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidQRCodeOnCreate(userId);
+        allow update: if isExistingOwner(userId) && isImmutableQRCodeOwner();
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+  }
+}
