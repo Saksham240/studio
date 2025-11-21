@@ -1,3 +1,4 @@
+
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
@@ -12,9 +13,12 @@ const publicRoutes = [
   "/",
   "/student/login",
   "/faculty/login",
-  "/auth/biometric-register",
-  "/auth/face-id-setup",
 ];
+
+const authRoutes = [
+  "/student/login",
+  "/faculty/login",
+]
 
 function AuthProvider({ children }: { children: React.ReactNode }) {
   const { user, isUserLoading } = useUser();
@@ -27,26 +31,17 @@ function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     const isPublicRoute = publicRoutes.includes(pathname);
+    const isAuthRoute = authRoutes.includes(pathname);
 
     if (!user && !isPublicRoute) {
       router.push("/"); // Redirect to landing if not logged in and not on a public page
-    } else if (user && isPublicRoute && pathname !== "/") {
-       router.push("/dashboard"); // Redirect logged-in users from login pages to dashboard
+    } else if (user && (isAuthRoute || pathname === "/")) {
+       router.push("/dashboard"); // Redirect logged-in users from login/landing pages to dashboard
     }
 
   }, [user, isUserLoading, pathname, router]);
 
-  if (isUserLoading) {
-    return (
-      <div className="flex justify-center items-center h-screen">
-        <Loader2 className="h-16 w-16 animate-spin text-primary" />
-      </div>
-    );
-  }
-
-  const isPublicRoute = publicRoutes.includes(pathname);
-  if (!user && !isPublicRoute) {
-    // While redirecting, show a loader
+  if (isUserLoading || (!user && !publicRoutes.includes(pathname))) {
     return (
       <div className="flex justify-center items-center h-screen">
         <Loader2 className="h-16 w-16 animate-spin text-primary" />
@@ -54,10 +49,9 @@ function AuthProvider({ children }: { children: React.ReactNode }) {
     );
   }
   
-  if (isPublicRoute && !user) {
+  if (publicRoutes.includes(pathname) && !user) {
     return <>{children}</>;
   }
-
 
   return (
       <SidebarProvider>
