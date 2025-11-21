@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -21,6 +22,7 @@ import {
   User,
   GraduationCap,
   CalendarCheck,
+  Fingerprint,
 } from "lucide-react";
 
 const navItems = [
@@ -34,6 +36,7 @@ const navItems = [
   { href: "/qrcode", label: "QR Codes", icon: QrCode },
   { href: "/student/login", label: "Student Login", icon: User },
   { href: "/faculty/login", label: "Faculty Login", icon: GraduationCap },
+  { href: "/auth/biometric-register", label: "Biometric Setup", icon: Fingerprint },
 ];
 
 export function MainSidebar() {

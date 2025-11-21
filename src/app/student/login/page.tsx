@@ -1,38 +1,14 @@
 
 "use client";
 
-import { useState } from "react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Fingerprint } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
+import Link from "next/link";
 
 export default function StudentLoginPage() {
-  const { toast } = useToast();
-
-  const handleBiometricSignIn = async () => {
-    toast({
-      title: "Biometric Sign-In",
-      description: "This feature is not yet implemented.",
-    });
-    // In a real implementation, you would call the WebAuthn API here.
-    // Example:
-    // try {
-    //   const credential = await navigator.credentials.get({
-    //     publicKey: { /* ... server challenge ... */ }
-    //   });
-    //   // Send credential to server for verification
-    // } catch (error) {
-    //   console.error("Biometric sign-in failed", error);
-    //   toast({
-    //     variant: "destructive",
-    //     title: "Authentication Failed",
-    //     description: "Could not verify your identity.",
-    //   });
-    // }
-  };
   
   return (
     <div className="flex justify-center items-center h-full">
@@ -61,9 +37,11 @@ export default function StudentLoginPage() {
               </span>
             </div>
           </div>
-          <Button variant="outline" className="w-full" onClick={handleBiometricSignIn}>
-            <Fingerprint className="mr-2 h-4 w-4" />
-            Sign in with Biometrics
+          <Button variant="outline" className="w-full" asChild>
+            <Link href="/auth/biometric-register">
+                <Fingerprint className="mr-2 h-4 w-4" />
+                Sign in with Biometrics
+            </Link>
           </Button>
         </CardContent>
       </Card>
