@@ -18,6 +18,8 @@ import {
   QrCode,
   Home,
   Flame,
+  User,
+  GraduationCap,
 } from "lucide-react";
 
 const navItems = [
@@ -28,6 +30,8 @@ const navItems = [
   { href: "/functions", label: "Cloud Functions", icon: CloudCog },
   { href: "/hosting", label: "Hosting", icon: Server },
   { href: "/qrcode", label: "QR Codes", icon: QrCode },
+  { href: "/student/login", label: "Student Login", icon: User },
+  { href: "/faculty/login", label: "Faculty Login", icon: GraduationCap },
 ];
 
 export function MainSidebar() {
