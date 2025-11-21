@@ -62,7 +62,7 @@ export default function Home() {
     <div className="space-y-8">
       <div className="p-8 rounded-lg bg-card border shadow-sm">
         <h1 className="font-headline text-3xl font-bold tracking-tight text-primary">
-          Welcome to Smart Attendance System for GEHU
+          Welcome to GEHU Smart Attendance System
         </h1>
         <p className="mt-2 text-muted-foreground">
           This is a smart attendance system built with Firebase and Next.js.

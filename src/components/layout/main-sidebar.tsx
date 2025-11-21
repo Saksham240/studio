@@ -45,7 +45,7 @@ export function MainSidebar() {
           className="flex items-center gap-2.5 font-headline text-lg font-semibold text-primary"
         >
           <Flame className="text-accent h-7 w-7" />
-          <span className="font-bold">Smart Attendance GEHU</span>
+          <span className="font-bold">GEHU Smart Attendance</span>
         </Link>
       </SidebarHeader>
       <SidebarContent>
