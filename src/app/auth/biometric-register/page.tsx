@@ -13,27 +13,74 @@ export default function BiometricRegisterPage() {
   const [isRegistered, setIsRegistered] = useState(false);
 
   const handleRegisterBiometrics = async () => {
+    if (!navigator.credentials || !navigator.credentials.create) {
+      toast({
+        variant: "destructive",
+        title: "Biometrics Not Supported",
+        description: "Your browser does not support biometric authentication.",
+      });
+      return;
+    }
+
     setIsRegistering(true);
     toast({
       title: "Registering Biometrics...",
-      description: "Please follow your browser's instructions.",
+      description: "Please follow your device's instructions for Face ID or fingerprint.",
     });
 
-    // In a real implementation, you would:
-    // 1. Fetch a challenge from your server.
-    // 2. Call navigator.credentials.create() with the challenge.
-    // 3. Send the resulting credential to your server for storage.
+    try {
+      // In a real application, these values would come from a server
+      // to ensure security and prevent replay attacks.
+      const challenge = new Uint8Array(32);
+      window.crypto.getRandomValues(challenge);
 
-    // This is a simulation.
-    setTimeout(() => {
-      // Simulating a successful registration
-      setIsRegistering(false);
+      const userId = new Uint8Array(16);
+      window.crypto.getRandomValues(userId);
+
+      const publicKeyCredentialCreationOptions: CredentialCreationOptions = {
+        publicKey: {
+          challenge,
+          rp: {
+            name: "GEHU Smart Attendance",
+            id: window.location.hostname,
+          },
+          user: {
+            id: userId,
+            name: "user@example.com",
+            displayName: "Demo User",
+          },
+          pubKeyCredParams: [{ type: "public-key", alg: -7 }], // ES256
+          authenticatorSelection: {
+            authenticatorAttachment: "platform",
+            requireResidentKey: true,
+            userVerification: "preferred",
+          },
+          timeout: 60000,
+          attestation: "direct",
+        },
+      };
+
+      const credential = await navigator.credentials.create(publicKeyCredentialCreationOptions);
+
+      // In a real app, you would send `credential` to your server for verification and storage.
+      console.log("Credential Created: ", credential);
+
       setIsRegistered(true);
       toast({
         title: "Biometric Registration Successful!",
-        description: "You can now use biometrics to sign in.",
+        description: "You can now use your device's biometrics to sign in.",
       });
-    }, 3000);
+
+    } catch (error) {
+      console.error("Biometric registration error:", error);
+      toast({
+        variant: "destructive",
+        title: "Registration Failed",
+        description: error instanceof Error ? error.message : "An unknown error occurred during registration.",
+      });
+    } finally {
+      setIsRegistering(false);
+    }
   };
 
   return (
@@ -47,7 +94,7 @@ export default function BiometricRegisterPage() {
           <CardDescription>
             {isRegistered 
               ? "You have successfully set up biometric authentication."
-              : "Enable a faster, more secure sign-in experience using your fingerprint or face ID. This will register your device for passwordless login."
+              : "Enable a faster, more secure sign-in experience using your device's Face ID or fingerprint. This will register your device for passwordless login."
             }
           </CardDescription>
         </CardHeader>
@@ -80,3 +127,4 @@ export default function BiometricRegisterPage() {
     </div>
   );
 }
+
