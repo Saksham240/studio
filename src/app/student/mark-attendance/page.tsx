@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { Camera, CheckCircle, XCircle, Loader2 } from "lucide-react";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
+import Image from "next/image";
 
 // In a real app, you'd use a proper QR scanning library like 'react-qr-scanner'
 // This is a simplified simulation.
@@ -14,16 +15,19 @@ import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 export default function StudentMarkAttendancePage() {
   const { toast } = useToast();
   const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const [scanResult, setScanResult] = useState<string | null>(null);
   const [isScanning, setIsScanning] = useState(false);
+  const [capturedImage, setCapturedImage] = useState<string | null>(null);
+
 
   useEffect(() => {
     const getCameraPermission = async () => {
       // Initially, we don't know the permission status
       if (hasCameraPermission === null) {
         try {
-          const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+          const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
           setHasCameraPermission(true);
           if (videoRef.current) {
             videoRef.current.srcObject = stream;
@@ -44,9 +48,26 @@ export default function StudentMarkAttendancePage() {
       }
     };
   }, [hasCameraPermission]);
+  
+  const capturePhoto = () => {
+    if (videoRef.current && canvasRef.current) {
+        const video = videoRef.current;
+        const canvas = canvasRef.current;
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const context = canvas.getContext('2d');
+        if (context) {
+            context.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
+            const dataUrl = canvas.toDataURL('image/jpeg');
+            setCapturedImage(dataUrl);
+            // In a real app, you'd upload this image data along with the attendance record.
+        }
+    }
+  }
 
   const handleScan = () => {
     setIsScanning(true);
+    capturePhoto();
     // Simulate a scan after 2 seconds
     setTimeout(() => {
       // In a real app, the QR scanner would provide this result.
@@ -79,12 +100,20 @@ export default function StudentMarkAttendancePage() {
         </Alert>
       );
     }
+
+    if (capturedImage) {
+        return (
+             <div className="flex flex-col items-center space-y-4">
+                <Image src={capturedImage} alt="Captured photo for verification" width={320} height={240} className="rounded-md" />
+                <p className="text-sm text-muted-foreground">This photo will be used for verification.</p>
+             </div>
+        )
+    }
+
     return (
        <div className="relative w-full aspect-video bg-muted rounded-md overflow-hidden">
-         <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
-         <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
-            <div className="w-60 h-60 border-4 border-white/50 rounded-lg"/>
-         </div>
+         <video ref={videoRef} className="w-full h-full object-cover scale-x-[-1]" autoPlay muted playsInline />
+         <canvas ref={canvasRef} className="hidden"></canvas>
        </div>
     );
   }
@@ -96,19 +125,31 @@ export default function StudentMarkAttendancePage() {
            <div className="mx-auto bg-primary/10 p-3 rounded-lg w-fit">
             <Camera className="w-10 h-10 text-primary" />
           </div>
-          <CardTitle className="mt-4">Scan QR Code</CardTitle>
+          <CardTitle className="mt-4">Scan QR & Verify</CardTitle>
           <CardDescription>
-            Point your camera at the QR code displayed by the faculty to mark your attendance.
+            {scanResult 
+              ? "Your attendance has been recorded."
+              : "Position your face in the camera and scan the QR code to mark attendance. A photo will be taken for verification."
+            }
           </CardDescription>
         </CardHeader>
         <CardContent>
             {renderCameraContent()}
-             {scanResult && (
+             {scanResult && !capturedImage && (
                 <Alert className="mt-4">
                     <CheckCircle className="h-4 w-4"/>
                     <AlertTitle>Scan Successful</AlertTitle>
                     <AlertDescription>
                         Attendance recorded. You can now close this page.
+                    </AlertDescription>
+                </Alert>
+            )}
+             {scanResult && capturedImage && (
+                <Alert className="mt-4 border-green-500 text-green-700">
+                    <CheckCircle className="h-4 w-4 text-green-500"/>
+                    <AlertTitle>Attendance Marked Successfully</AlertTitle>
+                    <AlertDescription>
+                        Your photo has been captured for verification.
                     </AlertDescription>
                 </Alert>
             )}
@@ -122,7 +163,7 @@ export default function StudentMarkAttendancePage() {
             {isScanning ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Scanning...
+                Scanning & Verifying...
               </>
             ) : scanResult ? (
                 <>
@@ -130,7 +171,7 @@ export default function StudentMarkAttendancePage() {
                 Attendance Marked
                 </>
             ): (
-              "Simulate Scan"
+              "Scan QR Code & Capture Photo"
             )}
           </Button>
         </CardFooter>

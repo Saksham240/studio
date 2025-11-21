@@ -9,6 +9,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import placeholderData from "@/lib/placeholder-images.json";
 
 const subjects = [
   { id: "ds", name: "Design Thinking" },
@@ -23,11 +25,11 @@ const subjects = [
 ];
 
 const studentsData = [
-    { id: "1", name: "Ravi Kumar", status: "present" },
-    { id: "2", name: "Sunita Sharma", status: "present" },
-    { id: "3", name: "Anil Singh", status: "absent" },
-    { id: "4", name: "Priya Patel", status: "present" },
-    { id: "5", name: "Vikram Rathore", status: "present" },
+    { id: "1", name: "Ravi Kumar", status: "present", avatarId: "student1" },
+    { id: "2", name: "Sunita Sharma", status: "present", avatarId: "student2" },
+    { id: "3", name: "Anil Singh", status: "absent", avatarId: "student3" },
+    { id: "4", name: "Priya Patel", status: "present", avatarId: "student4" },
+    { id: "5", name: "Vikram Rathore", status: "present", avatarId: "student5" },
 ];
 
 
@@ -81,15 +83,25 @@ export default function ViewAttendancePage() {
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead>Student Name</TableHead>
+                                <TableHead>Student</TableHead>
                                 <TableHead className="text-center">Status</TableHead>
                                 <TableHead className="text-right">Mark as Present</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {students.map((student) => (
+                            {students.map((student) => {
+                                const studentImage = placeholderData.placeholderImages.find(p => p.id === student.avatarId);
+                                return (
                                 <TableRow key={student.id}>
-                                    <TableCell className="font-medium">{student.name}</TableCell>
+                                    <TableCell className="font-medium">
+                                        <div className="flex items-center gap-3">
+                                            <Avatar>
+                                                {studentImage && <AvatarImage src={studentImage.imageUrl} data-ai-hint={studentImage.imageHint} />}
+                                                <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
+                                            </Avatar>
+                                            <span>{student.name}</span>
+                                        </div>
+                                    </TableCell>
                                     <TableCell className="text-center">
                                         <Badge variant={student.status === 'present' ? 'default' : 'destructive'}>
                                             {student.status.charAt(0).toUpperCase() + student.status.slice(1)}
@@ -106,7 +118,8 @@ export default function ViewAttendancePage() {
                                         </div>
                                     </TableCell>
                                 </TableRow>
-                            ))}
+                                );
+                            })}
                         </TableBody>
                     </Table>
                 </div>

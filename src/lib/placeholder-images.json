@@ -23,6 +23,36 @@
       "description": "World map showing global CDN points",
       "imageUrl": "https://images.unsplash.com/photo-1723306743407-cb6ac8f19941?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHx3b3JsZCUyMG1hcHxlbnwwfHx8fDE3NjM2NjI1NjB8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "world map"
+    },
+    {
+      "id": "student1",
+      "description": "Photo of a student",
+      "imageUrl": "https://images.unsplash.com/photo-1654172501173-1d20f2fad942?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxzdHVkZW50JTIwcGhvdG98ZW58MHx8fHwxNzYzNzQwNDY0fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "student photo"
+    },
+    {
+      "id": "student2",
+      "description": "Photo of a student",
+      "imageUrl": "https://images.unsplash.com/photo-1654172501173-1d20f2fad942?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxzdHVkZW50JTIwcGhvdG98ZW58MHx8fHwxNzYzNzQwNDY0fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "student photo"
+    },
+    {
+      "id": "student3",
+      "description": "Photo of a student",
+      "imageUrl": "https://images.unsplash.com/photo-1648577736128-2dea491616ea?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxzdHVkZW50JTIwcGhvdG98ZW58MHx8fHwxNzYzNzQwNDY0fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "student photo"
+    },
+    {
+      "id": "student4",
+      "description": "Photo of a student",
+      "imageUrl": "https://images.unsplash.com/photo-1648577736141-58d4c7dcb66d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxzdHVkZW50JTIwcGhvdG98ZW58MHx8fHwxNzYzNzQwNDY0fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "student photo"
+    },
+    {
+      "id": "student5",
+      "description": "Photo of a student",
+      "imageUrl": "https://images.unsplash.com/photo-1610071780881-59bdd0183713?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8c3R1ZGVudCUyMHBob3RvfGVufDB8fHx8MTc2Mzc0MDQ2NHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "student photo"
     }
   ]
 }
