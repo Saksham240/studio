@@ -8,6 +8,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import Image from "next/image";
 import { QrCode, Loader2 } from "lucide-react";
 import { Label } from "@/components/ui/label";
+import { useFirestore, useUser } from "@/firebase";
+import { addDoc, collection, serverTimestamp } from "firebase/firestore";
+import { useToast } from "@/hooks/use-toast";
 
 const subjects = [
   { id: "ds", name: "Design Thinking" },
@@ -25,38 +28,51 @@ export default function MarkAttendancePage() {
   const [selectedSubject, setSelectedSubject] = useState("");
   const [qrCodeUrl, setQrCodeUrl] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [sessionActive, setSessionActive] = useState(false);
+  const [session, setSession] = useState<{ id: string; subject: string } | null>(null);
+  
+  const firestore = useFirestore();
+  const { user } = useUser();
+  const { toast } = useToast();
 
-  const generateQrCode = () => {
-    if (selectedSubject) {
+  const generateQrCode = async () => {
+    if (selectedSubject && user) {
       setIsLoading(true);
-      const sessionData = {
-        subject: selectedSubject,
-        timestamp: new Date().toISOString(),
-      };
-      const encodedData = encodeURIComponent(JSON.stringify(sessionData));
-      
-      // In a real app, this would be a more secure, short-lived URL.
-      const urlToEncode = `${window.location.origin}/student/mark-attendance?session=${encodedData}`;
+      try {
+        const sessionData = {
+          facultyId: user.uid,
+          subjectId: selectedSubject,
+          createdAt: serverTimestamp(),
+          // Session expires in 15 minutes
+          expiresAt: new Date(Date.now() + 15 * 60 * 1000), 
+        };
+        
+        const sessionsCollection = collection(firestore, 'attendanceSessions');
+        const docRef = await addDoc(sessionsCollection, sessionData);
 
-      const newQrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${urlToEncode}`;
-      
-      const img = new window.Image();
-      img.src = newQrCodeUrl;
-      img.onload = () => {
-        setQrCodeUrl(newQrCodeUrl);
+        const urlToEncode = `${window.location.origin}/student/mark-attendance?sessionId=${docRef.id}`;
+        const newQrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${urlToEncode}`;
+        
+        const img = new window.Image();
+        img.src = newQrCodeUrl;
+        img.onload = () => {
+          setQrCodeUrl(newQrCodeUrl);
+          setIsLoading(false);
+          setSession({ id: docRef.id, subject: selectedSubject });
+        };
+        img.onerror = () => {
+          setIsLoading(false);
+          toast({ variant: 'destructive', title: 'Error', description: 'Could not generate QR code image.' });
+        };
+      } catch (error) {
+        console.error("Error creating attendance session:", error);
         setIsLoading(false);
-        setSessionActive(true);
-      };
-      img.onerror = () => {
-        setIsLoading(false);
-        // Handle error
-      };
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not create attendance session.' });
+      }
     }
   };
 
   const endSession = () => {
-    setSessionActive(false);
+    setSession(null);
     setQrCodeUrl("");
     setSelectedSubject("");
   }
@@ -70,14 +86,14 @@ export default function MarkAttendancePage() {
           </div>
           <CardTitle className="mt-4">Mark Attendance</CardTitle>
           <CardDescription>
-            {sessionActive 
+            {session 
               ? "An attendance session is active. Students can now scan the QR code."
               : "Generate a unique QR code for a class session. Students will scan this to mark their attendance."
             }
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {!sessionActive ? (
+          {!session ? (
             <div className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="subject-select">Select Subject</Label>
@@ -110,11 +126,11 @@ export default function MarkAttendancePage() {
                 {qrCodeUrl && (
                     <Image src={qrCodeUrl} alt="Attendance QR Code" width={300} height={300} className="rounded-lg shadow-md" />
                 )}
-                <p className="text-sm text-muted-foreground">Session for <strong>{subjects.find(s=>s.id === selectedSubject)?.name}</strong></p>
+                <p className="text-sm text-muted-foreground">Session for <strong>{subjects.find(s=>s.id === session.subject)?.name}</strong></p>
             </div>
           )}
         </CardContent>
-        {sessionActive && (
+        {session && (
             <CardFooter>
                  <Button variant="destructive" className="w-full" onClick={endSession}>End Session</Button>
             </CardFooter>

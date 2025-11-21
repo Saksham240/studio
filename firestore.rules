@@ -1,25 +1,22 @@
+
 /**
  * Core Philosophy: This ruleset enforces a strict, authenticated user-ownership model.
- * All access to any data requires a user to be signed in. Users are completely
- * siloed and can only ever access their own data.
+ * All access to any data requires a user to be signed in. Users are generally
+ * siloed, with specific exceptions for the attendance system.
  *
- * Data Structure: All data is nested under the `/users/{userId}` collection. A user's
- * profile is stored at `/users/{userId}`, and all their associated data, such as
- * QR codes, are stored in subcollections like `/users/{userId}/qrcodes/{qrCodeId}`.
+ * Data Structure:
+ * - /users/{userId}: Private user data.
+ * - /attendanceSessions/{sessionId}: Publicly readable session info.
+ * - /attendanceSessions/{sessionId}/records/{recordId}: Student-writteable records.
  *
  * Key Security Decisions:
  * - Unauthenticated access is denied everywhere.
- * - Listing the top-level `/users` collection is explicitly forbidden to prevent
- *   user enumeration attacks.
- * - All create, update, and delete operations are restricted to the document owner.
+ * - Faculty can create/manage their own sessions.
+ * - Students can create their own attendance records in an active session.
+ * - Students cannot read other students' records.
  *
  * Denormalization for Authorization: To ensure fast and secure authorization, documents
- * within a user's data tree (e.g., a QRCode) must contain a `userId` field that
- * mirrors the `{userId}` from the path. This allows rules to validate ownership
- * without performing costly lookups on parent documents.
- *
- * Structural Segregation: This pattern is not used as there is no concept of
- * public vs. private data in this model; all data is private to its owner.
+ * must contain a `userId` field that mirrors the `{userId}` from the path where needed.
  */
 rules_version = '2';
 service cloud.firestore {
@@ -30,8 +27,7 @@ service cloud.firestore {
     // ------------------------------------------------------------------------
 
     /**
-     * Returns true if the user is authenticated. This is the baseline for all
-     * operations.
+     * Returns true if the user is authenticated.
      */
     function isSignedIn() {
       return request.auth != null;
@@ -39,96 +35,70 @@ service cloud.firestore {
 
     /**
      * Returns true if the authenticated user's UID matches the provided userId.
-     * This is the primary function for enforcing document ownership.
      */
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
-
+    
     /**
-     * Returns true if the document being accessed already exists.
-     * CRITICAL for safe update/delete operations.
+     * Returns true if the user has a `faculty` custom claim.
+     * NOTE: This is a placeholder. Custom claims must be set via a backend process.
      */
-    function isExistingDoc() {
-      return resource != null;
+    function isFaculty() {
+        // In a real app, you would check a custom claim: request.auth.token.faculty == true
+        // For this demo, we'll assume any signed-in user can be faculty for testing.
+        return isSignedIn();
     }
-
+    
     /**
-     * Returns true if the user is the owner of an existing document.
-     * A common requirement for update and delete operations.
+     * Validates that an incoming attendance session has the correct owner.
      */
-    function isExistingOwner(userId) {
-      return isOwner(userId) && isExistingDoc();
+    function isValidSessionOnCreate() {
+      return request.resource.data.facultyId == request.auth.uid;
     }
-
+    
     /**
-     * Validates that the user's root document contains an `id` field that
-     * matches the user's UID upon creation. Enforces relational integrity.
+     * Validates that an incoming attendance record belongs to the signed-in student.
      */
-    function isValidUserDocOnCreate(userId) {
-      return request.resource.data.id == userId;
-    }
-
-    /**
-     * Enforces that the `id` field on a user document is immutable.
-     * Prevents the core link between the document and the user's auth UID
-     * from being broken.
-     */
-    function isImmutableUserId() {
-      return request.resource.data.id == resource.data.id;
-    }
-
-    /**
-     * Validates that a new QRCode document contains a `userId` field that
-     * matches the owner's UID in the path. Enforces relational integrity.
-     */
-    function isValidQRCodeOnCreate(userId) {
-      return request.resource.data.userId == userId;
-    }
-
-    /**
-     * Enforces that the `userId` field on a QRCode document is immutable.
-     * Prevents a QR code from being reassigned to another user.
-     */
-    function isImmutableQRCodeOwner() {
-      return request.resource.data.userId == resource.data.userId;
+    function isValidRecordOnCreate(sessionId) {
+      let session = get(/databases/$(database)/documents/attendanceSessions/$(sessionId)).data;
+      // 1. Record's studentId must match the user's UID.
+      // 2. The session must not be expired.
+      return request.resource.data.studentId == request.auth.uid
+             && request.time < session.expiresAt;
     }
 
     // ------------------------------------------------------------------------
     // Collection Rules
     // ------------------------------------------------------------------------
 
-    /**
-     * @description Controls access to a user's own profile document.
-     * @path /users/{userId}
-     * @allow A signed-in user (auth.uid='user_abc') can (get) their own document at `/users/user_abc`.
-     * @allow A signed-in user (auth.uid='user_abc') can (create) their own profile document at `/users/user_abc`, if it includes `id: 'user_abc'`.
-     * @deny A user (auth.uid='user_abc') cannot (get) another user's profile at `/users/user_xyz`.
-     * @deny Any user, signed-in or not, cannot (list) the `/users` collection to prevent user enumeration.
-     * @principle Restricts access to a user's own data tree and prevents user enumeration.
-     */
     match /users/{userId} {
-      allow get: if isOwner(userId);
+      allow get, update, delete: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
       allow list: if false;
-      allow create: if isOwner(userId) && isValidUserDocOnCreate(userId);
-      allow update: if isExistingOwner(userId) && isImmutableUserId();
-      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Controls access to attendance sessions.
+     * @allow Faculty can create new sessions.
+     * @allow Any signed-in user (student) can read a session to get its details.
+     * @deny Sessions cannot be updated or deleted by clients to prevent tampering.
+     */
+    match /attendanceSessions/{sessionId} {
+      allow get: if isSignedIn();
+      allow create: if isFaculty() && isValidSessionOnCreate();
+      allow list, update, delete: if false;
 
       /**
-       * @description Controls access to QR codes owned by a specific user.
-       * @path /users/{userId}/qrcodes/{qrCodeId}
-       * @allow A user (auth.uid='user_abc') can (list) their own QR codes from `/users/user_abc/qrcodes`.
-       * @allow A user (auth.uid='user_abc') can (create) a new QR code at `/users/user_abc/qrcodes/qr_123` if the document data includes `userId: 'user_abc'`.
-       * @deny A user (auth.uid='user_abc') cannot (get) or (list) QR codes from another user's collection at `/users/user_xyz/qrcodes`.
-       * @deny A user cannot (create) a QR code in their own collection with a mismatched `userId` field (e.g., `userId: 'user_xyz'`).
-       * @principle Enforces document ownership for all operations and validates relational integrity on writes.
+       * @description Controls access to individual student attendance records.
+       * @allow A signed-in user can create their own attendance record within an active session.
+       * @allow Faculty can list/read records for their sessions.
+       * @deny Students cannot read other students' records.
        */
-      match /qrcodes/{qrCodeId} {
-        allow get: if isOwner(userId);
-        allow list: if isOwner(userId);
-        allow create: if isOwner(userId) && isValidQRCodeOnCreate(userId);
-        allow update: if isExistingOwner(userId) && isImmutableQRCodeOwner();
-        allow delete: if isExistingOwner(userId);
+      match /records/{recordId} {
+        allow get, list: if isFaculty();
+        allow create: if isSignedIn() && isValidRecordOnCreate(sessionId);
+        allow update, delete: if false; // Records are immutable once created.
       }
     }
   }

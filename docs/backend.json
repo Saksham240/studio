@@ -73,6 +73,66 @@
         "creationTimestamp",
         "usageCount"
       ]
+    },
+    "AttendanceSession": {
+      "title": "Attendance Session",
+      "description": "Represents a single class session for taking attendance.",
+      "type": "object",
+      "properties": {
+        "facultyId": {
+          "type": "string",
+          "description": "The UID of the faculty member who started the session."
+        },
+        "subjectId": {
+          "type": "string",
+          "description": "Identifier for the subject."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the session was created."
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the QR code for the session expires."
+        }
+      },
+      "required": [
+        "facultyId",
+        "subjectId",
+        "createdAt",
+        "expiresAt"
+      ]
+    },
+    "AttendanceRecord": {
+      "title": "Attendance Record",
+      "description": "Represents a student's attendance for a specific session.",
+      "type": "object",
+      "properties": {
+        "studentId": {
+          "type": "string",
+          "description": "The UID of the student."
+        },
+        "studentName": {
+          "type": "string",
+          "description": "The display name of the student (denormalized)."
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the attendance was marked."
+        },
+        "verificationPhoto": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL of the photo taken for verification."
+        }
+      },
+      "required": [
+        "studentId",
+        "timestamp"
+      ]
     }
   },
   "auth": {
@@ -119,8 +179,28 @@
             }
           ]
         }
+      },
+      {
+        "path": "/attendanceSessions/{sessionId}",
+        "definition": {
+          "entityName": "AttendanceSession",
+          "schema": {
+            "$ref": "#/backend/entities/AttendanceSession"
+          },
+          "description": "Stores active attendance sessions created by faculty. Students can read this to verify a session is active."
+        }
+      },
+      {
+        "path": "/attendanceSessions/{sessionId}/records/{recordId}",
+        "definition": {
+          "entityName": "AttendanceRecord",
+          "schema": {
+            "$ref": "#/backend/entities/AttendanceRecord"
+          },
+          "description": "Stores individual attendance records for students within a session. Students can only create their own record."
+        }
       }
     ],
-    "reasoning": "This Firestore structure is designed to ensure that users must be authenticated before accessing any data within the application. This is enforced by requiring authentication in the security rules for all collections. The structure is optimized for the FirebaseZen application, focusing on secure storage and retrieval of user data and QR code information.\n\nThe core principle is **Authorization Independence**. Each collection ensures that all authorization checks can be performed without needing to `get()` data from parent documents, which is crucial for maintaining the integrity of atomic operations and simplifying security rules.\n\n1.  **User Data:** The `users/{userId}` collection stores user profiles. Access is restricted to the user themselves.\n2.  **QR Codes:** The `users/{userId}/qrcodes/{qrCodeId}` collection stores QR codes owned by a specific user. This structure ensures that each user can only access their own QR codes. The `userId` is present in the path so that security rules can validate that `request.auth.uid == userId`.\n\nThis design ensures a secure, scalable, and easily maintainable data structure for the FirebaseZen application. It adheres to the principles of Authorization Independence and promotes clear, enforceable security rules."
+    "reasoning": "This Firestore structure is designed to ensure that users must be authenticated before accessing any data within the application. This is enforced by requiring authentication in the security rules for all collections. The structure is optimized for the GEHU Smart Attendance application, focusing on secure storage and retrieval of user data and attendance information.\n\nThe core principle is **Authorization Independence**. Each collection ensures that all authorization checks can be performed without needing to `get()` data from parent documents, which is crucial for maintaining the integrity of atomic operations and simplifying security rules.\n\n1.  **User Data:** The `users/{userId}` collection stores user profiles. Access is restricted to the user themselves.\n2.  **Attendance Data:** Attendance is managed through two collections. `attendanceSessions` are created by faculty and contain information about a class session. The nested `records` subcollection holds the individual attendance records from students for that session. This ensures data is organized and access can be controlled granularly."
   }
 }

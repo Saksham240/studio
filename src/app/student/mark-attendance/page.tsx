@@ -1,30 +1,34 @@
 
 "use client";
 
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, Suspense } from "react";
+import { useSearchParams } from 'next/navigation';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { Camera, CheckCircle, XCircle, Loader2 } from "lucide-react";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import Image from "next/image";
+import { useFirestore, useUser } from "@/firebase";
+import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 
-// In a real app, you'd use a proper QR scanning library like 'react-qr-scanner'
-// This is a simplified simulation.
-
-export default function StudentMarkAttendancePage() {
+function MarkAttendanceComponent() {
   const { toast } = useToast();
+  const firestore = useFirestore();
+  const { user } = useUser();
+  const searchParams = useSearchParams();
+  const sessionId = searchParams.get('sessionId');
+
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
-  const [scanResult, setScanResult] = useState<string | null>(null);
-  const [isScanning, setIsScanning] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
+  const [isAttendanceMarked, setIsAttendanceMarked] = useState(false);
 
 
   useEffect(() => {
     const getCameraPermission = async () => {
-      // Initially, we don't know the permission status
       if (hasCameraPermission === null) {
         try {
           const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
@@ -40,7 +44,6 @@ export default function StudentMarkAttendancePage() {
     };
     getCameraPermission();
 
-    // Cleanup function to stop camera stream
     return () => {
       if (videoRef.current && videoRef.current.srcObject) {
         const stream = videoRef.current.srcObject as MediaStream;
@@ -49,43 +52,71 @@ export default function StudentMarkAttendancePage() {
     };
   }, [hasCameraPermission]);
   
-  const capturePhoto = () => {
-    if (videoRef.current && canvasRef.current) {
-        const video = videoRef.current;
-        const canvas = canvasRef.current;
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
-        const context = canvas.getContext('2d');
-        if (context) {
-            context.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
-            const dataUrl = canvas.toDataURL('image/jpeg');
-            setCapturedImage(dataUrl);
-            // In a real app, you'd upload this image data along with the attendance record.
-        }
+  const captureAndMarkAttendance = async () => {
+    if (!sessionId || !user) {
+      toast({ variant: "destructive", title: "Error", description: "Invalid session or you are not signed in." });
+      return;
     }
-  }
+    if (!videoRef.current || !canvasRef.current) {
+        toast({ variant: "destructive", title: "Error", description: "Camera not ready." });
+        return;
+    }
 
-  const handleScan = () => {
-    setIsScanning(true);
-    capturePhoto();
-    // Simulate a scan after 2 seconds
-    setTimeout(() => {
-      // In a real app, the QR scanner would provide this result.
-      // We are simulating a successful scan.
-      const fakeScanData = JSON.stringify({
-        subject: "ds",
-        timestamp: new Date().toISOString(),
-      });
-      setScanResult(fakeScanData);
-      setIsScanning(false);
+    setIsProcessing(true);
+    
+    // Capture photo
+    const video = videoRef.current;
+    const canvas = canvasRef.current;
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const context = canvas.getContext('2d');
+    if (!context) {
+        setIsProcessing(false);
+        return;
+    }
+    context.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
+    const dataUrl = canvas.toDataURL('image/jpeg');
+    setCapturedImage(dataUrl);
+
+    // In a real app, you might upload the image to Firebase Storage first
+    // For now, we will just simulate success and save a placeholder
+    try {
+      const attendanceRecord = {
+        studentId: user.uid,
+        studentName: user.displayName || "Anonymous Student",
+        timestamp: serverTimestamp(),
+        verificationPhoto: "placeholder_for_image_url" // In a real app, replace with URL from Storage
+      };
+
+      const recordsCollection = collection(firestore, `attendanceSessions/${sessionId}/records`);
+      await addDoc(recordsCollection, attendanceRecord);
+
+      setIsAttendanceMarked(true);
       toast({
         title: "Attendance Marked!",
-        description: "Your attendance for Design Thinking has been recorded.",
+        description: "Your attendance has been recorded successfully.",
       });
-    }, 2000);
+    } catch (error) {
+      console.error("Error marking attendance:", error);
+      toast({ variant: "destructive", title: "Error", description: "Could not record your attendance." });
+    } finally {
+      setIsProcessing(false);
+    }
   };
   
   const renderCameraContent = () => {
+    if (!sessionId) {
+      return (
+         <Alert variant="destructive" className="mt-4">
+          <XCircle className="h-4 w-4" />
+          <AlertTitle>Invalid Session</AlertTitle>
+          <AlertDescription>
+            No attendance session ID was found. Please scan a valid QR code.
+          </AlertDescription>
+        </Alert>
+      );
+    }
+
     if (hasCameraPermission === null) {
       return <div className="flex items-center justify-center h-full"><Loader2 className="h-8 w-8 animate-spin text-muted-foreground" /></div>;
     }
@@ -125,57 +156,54 @@ export default function StudentMarkAttendancePage() {
            <div className="mx-auto bg-primary/10 p-3 rounded-lg w-fit">
             <Camera className="w-10 h-10 text-primary" />
           </div>
-          <CardTitle className="mt-4">Scan QR & Verify</CardTitle>
+          <CardTitle className="mt-4">Mark Your Attendance</CardTitle>
           <CardDescription>
-            {scanResult 
+            {isAttendanceMarked 
               ? "Your attendance has been recorded."
-              : "Position your face in the camera and scan the QR code to mark attendance. A photo will be taken for verification."
+              : "Position your face in the camera to mark your attendance. A photo will be taken for verification."
             }
           </CardDescription>
         </CardHeader>
         <CardContent>
-            {renderCameraContent()}
-             {scanResult && !capturedImage && (
-                <Alert className="mt-4">
-                    <CheckCircle className="h-4 w-4"/>
-                    <AlertTitle>Scan Successful</AlertTitle>
-                    <AlertDescription>
-                        Attendance recorded. You can now close this page.
-                    </AlertDescription>
-                </Alert>
-            )}
-             {scanResult && capturedImage && (
-                <Alert className="mt-4 border-green-500 text-green-700">
+            {isAttendanceMarked ? (
+                 <Alert className="mt-4 border-green-500 text-green-700">
                     <CheckCircle className="h-4 w-4 text-green-500"/>
                     <AlertTitle>Attendance Marked Successfully</AlertTitle>
                     <AlertDescription>
-                        Your photo has been captured for verification.
+                        Your attendance has been saved. You can close this page.
                     </AlertDescription>
                 </Alert>
+            ) : (
+                renderCameraContent()
             )}
         </CardContent>
-        <CardFooter>
-          <Button 
-            className="w-full" 
-            onClick={handleScan}
-            disabled={isScanning || !hasCameraPermission || !!scanResult}
-          >
-            {isScanning ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Scanning & Verifying...
-              </>
-            ) : scanResult ? (
+        {!isAttendanceMarked && (
+            <CardFooter>
+            <Button 
+                className="w-full" 
+                onClick={captureAndMarkAttendance}
+                disabled={isProcessing || !hasCameraPermission || !sessionId}
+            >
+                {isProcessing ? (
                 <>
-                <CheckCircle className="mr-2 h-4 w-4" />
-                Attendance Marked
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Verifying & Saving...
                 </>
-            ): (
-              "Scan QR Code & Capture Photo"
-            )}
-          </Button>
-        </CardFooter>
+                ) : (
+                "Mark Attendance & Capture Photo"
+                )}
+            </Button>
+            </CardFooter>
+        )}
       </Card>
     </div>
   );
+}
+
+export default function StudentMarkAttendancePage() {
+    return (
+        <Suspense fallback={<div className="flex justify-center items-center h-full"><Loader2 className="h-16 w-16 animate-spin text-primary" /></div>}>
+            <MarkAttendanceComponent />
+        </Suspense>
+    )
 }
