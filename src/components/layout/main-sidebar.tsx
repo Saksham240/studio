@@ -20,10 +20,12 @@ import {
   Flame,
   User,
   GraduationCap,
+  CalendarCheck,
 } from "lucide-react";
 
 const navItems = [
   { href: "/", label: "Dashboard", icon: Home },
+  { href: "/attendance", label: "Attendance", icon: CalendarCheck },
   { href: "/auth", label: "Authentication", icon: Users },
   { href: "/firestore", label: "Data Storage", icon: Database },
   { href: "/realtime", label: "Realtime Updates", icon: Activity },
