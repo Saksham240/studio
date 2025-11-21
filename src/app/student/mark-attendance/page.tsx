@@ -174,15 +174,17 @@ function MarkAttendanceComponent() {
                     </AlertDescription>
                 </Alert>
             ) : (
-                renderCameraContent()
+                <div className="space-y-4">
+                    {renderCameraContent()}
+                </div>
             )}
         </CardContent>
-        {!isAttendanceMarked && (
+        {!isAttendanceMarked && sessionId && (
             <CardFooter>
             <Button 
                 className="w-full" 
                 onClick={captureAndMarkAttendance}
-                disabled={isProcessing || !hasCameraPermission || !sessionId}
+                disabled={isProcessing || !hasCameraPermission || !!capturedImage}
             >
                 {isProcessing ? (
                 <>
