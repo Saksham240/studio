@@ -42,7 +42,7 @@ export default function LandingPage() {
             </div>
             <h2 className="text-2xl font-semibold mb-2">Student</h2>
             <p className="text-muted-foreground mb-6">
-              Mark your attendance, view your record, and manage your profile.
+              Mark your attendance with Face ID and view your records.
             </p>
             <Button asChild className="w-full" size="lg">
               <Link href="/student/login">Student Login</Link>
@@ -54,7 +54,7 @@ export default function LandingPage() {
           <Card className="mt-4">
               <CardContent className="p-4">
                   <p className="text-xs text-muted-foreground">
-                      Demo accounts: <strong>student@test.com</strong> / <strong>faculty@test.com</strong> (pw: 123456)
+                      Demo account: <strong>faculty@test.com</strong> (pw: 123456)
                   </p>
               </CardContent>
           </Card>
