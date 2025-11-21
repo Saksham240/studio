@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import Link from "next/link";
@@ -25,6 +26,7 @@ import {
   Fingerprint,
   Camera,
   ClipboardList,
+  UserCheck,
 } from "lucide-react";
 
 const navItems = [
@@ -51,6 +53,7 @@ const facultyNavItems = [
 
 const authNavItems = [
     { href: "/auth/biometric-register", label: "Biometric Setup", icon: Fingerprint },
+    { href: "/auth/face-id-setup", label: "Face ID Setup", icon: UserCheck },
 ]
 
 
