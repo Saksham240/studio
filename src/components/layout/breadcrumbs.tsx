@@ -14,9 +14,28 @@ export function Breadcrumbs() {
     return s.charAt(0).toUpperCase() + s.slice(1).replace(/-/g, ' ');
   }
 
+  const getHomeLink = () => {
+    if (pathname === '/') {
+        return (
+            <li>
+                <span className="font-medium text-foreground">
+                    Home
+                </span>
+            </li>
+        );
+    }
+    return (
+        <li>
+            <Link href="/" className="hover:text-foreground">
+                Home
+            </Link>
+        </li>
+    );
+  }
+
   if (segments.length === 0) {
     return (
-        <nav aria-label="Breadcrumb" className="hidden md:flex">
+         <nav aria-label="Breadcrumb" className="hidden md:flex">
             <ol className="flex items-center gap-2 text-sm">
                 <li>
                     <Link href="/" className="font-medium text-foreground">
@@ -25,20 +44,30 @@ export function Breadcrumbs() {
                 </li>
             </ol>
         </nav>
-    );
+    )
   }
 
   return (
     <nav aria-label="Breadcrumb" className="hidden md:flex">
       <ol className="flex items-center gap-2 text-sm text-muted-foreground">
-        <li>
-          <Link href="/" className="hover:text-foreground">
-            Home
-          </Link>
-        </li>
+        {getHomeLink()}
         {segments.map((segment, index) => {
           const href = '/' + segments.slice(0, index + 1).join('/');
           const isLast = index === segments.length - 1;
+          const isDashboard = segment === 'dashboard' && isLast;
+
+          if (isDashboard) {
+             return (
+                <Fragment key={segment}>
+                    <li>
+                        <ChevronRight className="h-4 w-4" />
+                    </li>
+                    <li>
+                        <span className="font-medium text-foreground">Dashboard</span>
+                    </li>
+                </Fragment>
+            )
+          }
           
           return (
             <Fragment key={segment}>

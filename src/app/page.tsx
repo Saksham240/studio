@@ -1,123 +1,54 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import Image from "next/image";
-import {
-  ArrowRight,
-  Database,
-  Users,
-  Activity,
-  CloudCog,
-  Server,
-  QrCode,
-  Download,
-} from "lucide-react";
+import { GraduationCap, User, Flame } from "lucide-react";
 
-const features = [
-  {
-    title: "Authentication",
-    description: "User sign-up and login.",
-    href: "/auth",
-    icon: Users,
-  },
-  {
-    title: "Data Storage",
-    description: "Cloud-native NoSQL database.",
-    href: "/firestore",
-    icon: Database,
-  },
-  {
-    title: "Realtime Updates",
-    description: "Sync data in realtime.",
-    href: "/realtime",
-    icon: Activity,
-  },
-  {
-    title: "Cloud Functions",
-    description: "Run serverless backend code.",
-    href: "/functions",
-    icon: CloudCog,
-  },
-  {
-    title: "Hosting",
-    description: "Deploy web apps fast.",
-    href: "/hosting",
-    icon: Server,
-  },
-  {
-    title: "Dynamic QR Codes",
-    description: "Generate and track QR codes.",
-    href: "/qrcode",
-    icon: QrCode,
-  },
-];
-
-export default function Home() {
-  const [appQrCodeUrl, setAppQrCodeUrl] = useState("");
-
-  useEffect(() => {
-    const generateQrCode = () => {
-        const currentUrl = window.location.origin;
-        const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(currentUrl)}`;
-        setAppQrCodeUrl(qrUrl);
-    };
-    generateQrCode();
-  }, []);
-
-
+export default function LandingPage() {
   return (
-    <div className="space-y-8">
-      <div className="p-8 rounded-lg bg-card border shadow-sm flex justify-between items-center">
-        <div>
-            <h1 className="font-headline text-3xl font-bold tracking-tight text-primary">
-              Welcome to GEHU Smart Attendance System
+    <div className="flex flex-col justify-center items-center h-full bg-background">
+      <div className="text-center mb-12">
+         <div className="inline-flex items-center gap-3 mb-4">
+            <Flame className="text-accent h-12 w-12" />
+            <h1 className="font-headline text-4xl font-bold tracking-tight text-primary">
+              GEHU Smart Attendance
             </h1>
-            <p className="mt-2 text-muted-foreground">
-              This is a smart attendance system built with Firebase and Next.js.
-            </p>
-        </div>
-        {appQrCodeUrl && (
-            <div className="text-center p-4 border rounded-lg ml-8 hidden lg:block">
-                <Image src={appQrCodeUrl} alt="App QR Code" width={100} height={100} />
-                <p className="text-xs text-muted-foreground mt-2">Scan to open on mobile</p>
-            </div>
-        )}
+         </div>
+        <p className="text-muted-foreground text-lg">
+          The smart, simple, and secure way to track attendance.
+        </p>
       </div>
-
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {features.map((feature) => (
-          <Card key={feature.title} className="flex flex-col">
-            <CardHeader>
-              <div className="flex items-center gap-4">
-                <div className="bg-primary/10 p-3 rounded-lg">
-                  <feature.icon className="w-6 h-6 text-primary" />
-                </div>
-                <CardTitle>{feature.title}</CardTitle>
-              </div>
-            </CardHeader>
-            <CardContent className="flex-grow">
-              <CardDescription>{feature.description}</CardDescription>
-            </CardContent>
-            <CardFooter>
-              <Button asChild variant="secondary" className="w-full">
-                <Link href={feature.href}>
-                  Explore <ArrowRight className="ml-2 h-4 w-4" />
-                </Link>
-              </Button>
-            </CardFooter>
-          </Card>
-        ))}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-4xl">
+        <Card className="hover:shadow-lg transition-shadow">
+          <CardContent className="p-8 flex flex-col items-center justify-center text-center">
+            <div className="p-4 bg-primary/10 rounded-full mb-6">
+                <GraduationCap className="w-12 h-12 text-primary" />
+            </div>
+            <h2 className="text-2xl font-semibold mb-2">Faculty</h2>
+            <p className="text-muted-foreground mb-6">
+              Manage courses, generate attendance QR codes, and view records.
+            </p>
+            <Button asChild className="w-full" size="lg">
+              <Link href="/faculty/login">Faculty Login</Link>
+            </Button>
+          </CardContent>
+        </Card>
+        <Card className="hover:shadow-lg transition-shadow">
+          <CardContent className="p-8 flex flex-col items-center justify-center text-center">
+            <div className="p-4 bg-primary/10 rounded-full mb-6">
+                <User className="w-12 h-12 text-primary" />
+            </div>
+            <h2 className="text-2xl font-semibold mb-2">Student</h2>
+            <p className="text-muted-foreground mb-6">
+              Mark your attendance, view your record, and manage your profile.
+            </p>
+            <Button asChild className="w-full" size="lg">
+              <Link href="/student/login">Student Login</Link>
+            </Button>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
