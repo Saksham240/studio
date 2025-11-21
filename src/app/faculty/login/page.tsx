@@ -38,11 +38,17 @@ export default function FacultyLoginPage() {
             </div>
           </div>
           <Button variant="outline" className="w-full" asChild>
-            <Link href="/auth/biometric-register">
+            <Link href="/auth/biometric-login">
                 <Fingerprint className="mr-2 h-4 w-4" />
                 Sign in with Biometrics
             </Link>
           </Button>
+           <div className="text-center text-sm">
+              Don't have biometrics set up?{' '}
+              <Link href="/auth/biometric-register" className="underline">
+                Register here
+              </Link>
+            </div>
         </CardContent>
       </Card>
     </div>
