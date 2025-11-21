@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -34,9 +34,9 @@ export default function QrCodePage() {
   };
   
   // Generate a QR code on initial load
-  useState(() => {
+  useEffect(() => {
     generateQrCode();
-  });
+  }, []);
 
   return (
     <div className="space-y-8">
