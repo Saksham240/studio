@@ -1,3 +1,7 @@
+
+"use client";
+
+import { useState, useEffect } from "react";
 import {
   Card,
   CardContent,
@@ -8,6 +12,7 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowRight,
   Database,
@@ -16,6 +21,7 @@ import {
   CloudCog,
   Server,
   QrCode,
+  Download,
 } from "lucide-react";
 
 const features = [
@@ -58,15 +64,35 @@ const features = [
 ];
 
 export default function Home() {
+  const [appQrCodeUrl, setAppQrCodeUrl] = useState("");
+
+  useEffect(() => {
+    const generateQrCode = () => {
+        const currentUrl = window.location.origin;
+        const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(currentUrl)}`;
+        setAppQrCodeUrl(qrUrl);
+    };
+    generateQrCode();
+  }, []);
+
+
   return (
     <div className="space-y-8">
-      <div className="p-8 rounded-lg bg-card border shadow-sm">
-        <h1 className="font-headline text-3xl font-bold tracking-tight text-primary">
-          Welcome to GEHU Smart Attendance System
-        </h1>
-        <p className="mt-2 text-muted-foreground">
-          This is a smart attendance system built with Firebase and Next.js.
-        </p>
+      <div className="p-8 rounded-lg bg-card border shadow-sm flex justify-between items-center">
+        <div>
+            <h1 className="font-headline text-3xl font-bold tracking-tight text-primary">
+              Welcome to GEHU Smart Attendance System
+            </h1>
+            <p className="mt-2 text-muted-foreground">
+              This is a smart attendance system built with Firebase and Next.js.
+            </p>
+        </div>
+        {appQrCodeUrl && (
+            <div className="text-center p-4 border rounded-lg ml-8 hidden lg:block">
+                <Image src={appQrCodeUrl} alt="App QR Code" width={100} height={100} />
+                <p className="text-xs text-muted-foreground mt-2">Scan to open on mobile</p>
+            </div>
+        )}
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
