@@ -23,6 +23,7 @@ import {
   GraduationCap,
   CalendarCheck,
   Fingerprint,
+  Camera,
 } from "lucide-react";
 
 const navItems = [
@@ -34,10 +35,22 @@ const navItems = [
   { href: "/functions", label: "Cloud Functions", icon: CloudCog },
   { href: "/hosting", label: "Hosting", icon: Server },
   { href: "/qrcode", label: "QR Codes", icon: QrCode },
-  { href: "/student/login", label: "Student Login", icon: User },
-  { href: "/faculty/login", label: "Faculty Login", icon: GraduationCap },
-  { href: "/auth/biometric-register", label: "Biometric Setup", icon: Fingerprint },
 ];
+
+const studentNavItems = [
+    { href: "/student/login", label: "Student Login", icon: User },
+    { href: "/student/mark-attendance", label: "Mark Attendance", icon: Camera },
+]
+
+const facultyNavItems = [
+    { href: "/faculty/login", label: "Faculty Login", icon: GraduationCap },
+    { href: "/faculty/mark-attendance", label: "Generate QR", icon: QrCode },
+]
+
+const authNavItems = [
+    { href: "/auth/biometric-register", label: "Biometric Setup", icon: Fingerprint },
+]
+
 
 export function MainSidebar() {
   const pathname = usePathname();
@@ -56,6 +69,60 @@ export function MainSidebar() {
       <SidebarContent>
         <SidebarMenu>
           {navItems.map((item) => (
+            <SidebarMenuItem key={item.label}>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname === item.href}
+                tooltip={item.label}
+              >
+                <Link href={item.href}>
+                  <item.icon />
+                  <span>{item.label}</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ))}
+        </SidebarMenu>
+        
+        <SidebarMenu>
+            <p className="text-xs text-muted-foreground px-4 py-2 font-medium">Student</p>
+             {studentNavItems.map((item) => (
+            <SidebarMenuItem key={item.label}>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname === item.href}
+                tooltip={item.label}
+              >
+                <Link href={item.href}>
+                  <item.icon />
+                  <span>{item.label}</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ))}
+        </SidebarMenu>
+        
+        <SidebarMenu>
+            <p className="text-xs text-muted-foreground px-4 py-2 font-medium">Faculty</p>
+             {facultyNavItems.map((item) => (
+            <SidebarMenuItem key={item.label}>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname === item.href}
+                tooltip={item.label}
+              >
+                <Link href={item.href}>
+                  <item.icon />
+                  <span>{item.label}</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ))}
+        </SidebarMenu>
+        
+        <SidebarMenu>
+            <p className="text-xs text-muted-foreground px-4 py-2 font-medium">Authentication</p>
+             {authNavItems.map((item) => (
             <SidebarMenuItem key={item.label}>
               <SidebarMenuButton
                 asChild

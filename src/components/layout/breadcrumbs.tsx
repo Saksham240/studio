@@ -1,3 +1,4 @@
+
 "use client";
 
 import { usePathname } from 'next/navigation';
@@ -9,10 +10,22 @@ export function Breadcrumbs() {
   const pathname = usePathname();
   const segments = pathname.split('/').filter(Boolean);
 
-  const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/-/g, ' ');
+  const capitalize = (s: string) => {
+    return s.charAt(0).toUpperCase() + s.slice(1).replace(/-/g, ' ');
+  }
 
   if (segments.length === 0) {
-    return null;
+    return (
+        <nav aria-label="Breadcrumb" className="hidden md:flex">
+            <ol className="flex items-center gap-2 text-sm">
+                <li>
+                    <Link href="/" className="font-medium text-foreground">
+                        Home
+                    </Link>
+                </li>
+            </ol>
+        </nav>
+    );
   }
 
   return (
@@ -26,6 +39,7 @@ export function Breadcrumbs() {
         {segments.map((segment, index) => {
           const href = '/' + segments.slice(0, index + 1).join('/');
           const isLast = index === segments.length - 1;
+          
           return (
             <Fragment key={segment}>
               <li>
