@@ -37,7 +37,7 @@ export default function MarkAttendancePage() {
       const encodedData = encodeURIComponent(JSON.stringify(sessionData));
       
       // In a real app, this would be a more secure, short-lived URL.
-      const urlToEncode = `${window.location.origin}/student/scan?session=${encodedData}`;
+      const urlToEncode = `${window.location.origin}/student/mark-attendance?session=${encodedData}`;
 
       const newQrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${urlToEncode}`;
       
