@@ -7,53 +7,43 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/firebase";
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from "firebase/auth";
+import { signInAnonymously } from "firebase/auth";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 
+const STUDENT_PASSWORD = "student123";
+
 export default function StudentLoginPage() {
-    const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const auth = useAuth();
     const { toast } = useToast();
     const router = useRouter();
 
     const handleSignIn = () => {
-        signInWithEmailAndPassword(auth, email, password)
-            .then((userCredential) => {
-                toast({
-                    title: "Signed In",
-                    description: "You have successfully signed in.",
+        if (password === STUDENT_PASSWORD) {
+            signInAnonymously(auth)
+                .then(() => {
+                    toast({
+                        title: "Signed In",
+                        description: "You have successfully signed in as a student.",
+                    });
+                    router.push('/dashboard');
+                })
+                .catch((error) => {
+                    console.error("Anonymous sign in error", error);
+                    toast({
+                        variant: "destructive",
+                        title: "Sign In Failed",
+                        description: error.message || "Could not sign you in.",
+                    });
                 });
-                router.push('/dashboard');
-            })
-            .catch((error) => {
-                console.error("Sign in error", error);
-                toast({
-                    variant: "destructive",
-                    title: "Sign In Failed",
-                    description: error.message || "Invalid credentials. Please try again.",
-                });
+        } else {
+             toast({
+                variant: "destructive",
+                title: "Invalid Password",
+                description: "The password you entered is incorrect.",
             });
-    };
-
-    const handleCreateAccount = () => {
-        createUserWithEmailAndPassword(auth, email, password)
-            .then((userCredential) => {
-                toast({
-                    title: "Account Created",
-                    description: "You have successfully created your account.",
-                });
-                 router.push('/dashboard');
-            })
-            .catch((error) => {
-                console.error("Create account error", error);
-                toast({
-                    variant: "destructive",
-                    title: "Account Creation Failed",
-                    description: error.message || "Could not create account.",
-                });
-            });
+        }
     };
 
   return (
@@ -61,19 +51,9 @@ export default function StudentLoginPage() {
       <Card className="w-full max-w-md">
         <CardHeader>
             <CardTitle>Student Login</CardTitle>
-            <CardDescription>Sign in to your student account.</CardDescription>
+            <CardDescription>Enter the student password to continue.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-            <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input 
-                    id="email" 
-                    type="email" 
-                    placeholder="student@example.com" 
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    />
-            </div>
             <div className="space-y-2">
                 <Label htmlFor="password">Password</Label>
                 <Input 
@@ -81,12 +61,12 @@ export default function StudentLoginPage() {
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter student password"
                 />
             </div>
         </CardContent>
         <CardFooter className="flex-col gap-4">
             <Button className="w-full" onClick={handleSignIn}>Sign In</Button>
-            <Button variant="outline" className="w-full" onClick={handleCreateAccount}>Create Account</Button>
         </CardFooter>
       </Card>
     </div>
