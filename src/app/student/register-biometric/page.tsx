@@ -6,9 +6,11 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { Fingerprint, Loader2 } from "lucide-react";
+import { useRouter } from "next/navigation";
 
-export default function BiometricRegisterPage() {
+export default function StudentBiometricRegisterPage() {
   const { toast } = useToast();
+  const router = useRouter();
   const [isRegistering, setIsRegistering] = useState(false);
   const [isRegistered, setIsRegistered] = useState(false);
 
@@ -41,19 +43,19 @@ export default function BiometricRegisterPage() {
         publicKey: {
           challenge,
           rp: {
-            name: "GEHU Smart Attendance",
+            name: "GEHU Smart Attendance - Student",
             id: window.location.hostname,
           },
           user: {
             id: userId,
-            name: "user@example.com",
-            displayName: "Demo User",
+            name: "student@example.com",
+            displayName: "Student User",
           },
           pubKeyCredParams: [{ type: "public-key", alg: -7 }], // ES256
           authenticatorSelection: {
             authenticatorAttachment: "platform",
             requireResidentKey: true,
-            userVerification: "preferred",
+            userVerification: "required",
           },
           timeout: 60000,
           attestation: "direct",
@@ -63,7 +65,7 @@ export default function BiometricRegisterPage() {
       const credential = await navigator.credentials.create(publicKeyCredentialCreationOptions);
 
       // In a real app, you would send `credential` to your server for verification and storage.
-      console.log("Credential Created: ", credential);
+      console.log("Credential Created for Student: ", credential);
 
       setIsRegistered(true);
       toast({
@@ -90,7 +92,7 @@ export default function BiometricRegisterPage() {
           <div className="mx-auto bg-primary/10 p-3 rounded-lg w-fit">
             <Fingerprint className="w-10 h-10 text-primary" />
           </div>
-          <CardTitle className="mt-4">Set up Biometric Sign-In</CardTitle>
+          <CardTitle className="mt-4">Set up Student Biometric Sign-In</CardTitle>
           <CardDescription>
             {isRegistered 
               ? "You have successfully set up biometric authentication."
@@ -117,14 +119,14 @@ export default function BiometricRegisterPage() {
           )}
         </CardContent>
         {isRegistered && (
-            <CardFooter>
+            <CardFooter className="flex flex-col gap-2">
                  <p className="text-sm text-muted-foreground text-center w-full">
-                    You can now return to the login page and sign in using your biometrics.
+                    You can now sign in using your biometrics.
                 </p>
+                <Button className="w-full" onClick={() => router.push('/student/login')}>Go to Login</Button>
             </CardFooter>
         )}
       </Card>
     </div>
   );
 }
-

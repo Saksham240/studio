@@ -50,15 +50,6 @@ export default function LandingPage() {
           </CardContent>
         </Card>
       </div>
-       <div className="absolute bottom-4 right-4">
-          <Card className="mt-4">
-              <CardContent className="p-4">
-                  <p className="text-xs text-muted-foreground">
-                      Demo account: <strong>gxsaksham@gmail.com</strong> (pw: gehu@123)
-                  </p>
-              </CardContent>
-          </Card>
-      </div>
     </div>
   );
 }
