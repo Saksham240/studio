@@ -15,7 +15,7 @@ export default function FacultyLoginPage() {
   const { toast } = useToast();
   const auth = useAuth();
   const [email, setEmail] = useState("faculty@test.com");
-  const [password, setPassword] = useState("123456");
+  const [password, setPassword] = useState("gehu@123");
   const [isLoading, setIsLoading] = useState(false);
 
   const handleSignIn = async () => {
