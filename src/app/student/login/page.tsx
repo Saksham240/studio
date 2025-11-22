@@ -10,49 +10,49 @@ import { Label } from "@/components/ui/label";
 import { useAuth } from "@/firebase";
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from "firebase/auth";
 import { Loader2 } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 export default function StudentLoginPage() {
   const { toast } = useToast();
   const auth = useAuth();
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isCreatingAccount, setIsCreatingAccount] = useState(false);
 
-  const handleSignIn = () => {
+  const handleSignIn = async () => {
     if (!email || !password) {
       toast({ variant: "destructive", title: "Missing fields", description: "Please enter both email and password." });
       return;
     }
     setIsLoading(true);
-    signInWithEmailAndPassword(auth, email, password)
-      .then(() => {
-        toast({ title: "Signed In", description: "Welcome back!" });
-      })
-      .catch((error) => {
-        toast({ variant: "destructive", title: "Sign In Failed", description: error.message });
-      })
-      .finally(() => {
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      toast({ title: "Signed In", description: "Welcome back!" });
+      router.push('/dashboard');
+    } catch (error: any) {
+      toast({ variant: "destructive", title: "Sign In Failed", description: error.message });
+    } finally {
         setIsLoading(false);
-      });
+    }
   };
 
-  const handleCreateAccount = () => {
+  const handleCreateAccount = async () => {
     if (!email || !password) {
       toast({ variant: "destructive", title: "Missing fields", description: "Please enter both email and password." });
       return;
     }
     setIsCreatingAccount(true);
-    createUserWithEmailAndPassword(auth, email, password)
-      .then(() => {
-        toast({ title: "Account Created", description: "You have been signed in." });
-      })
-      .catch((error) => {
-        toast({ variant: "destructive", title: "Sign Up Failed", description: error.message });
-      })
-      .finally(() => {
+    try {
+      await createUserWithEmailAndPassword(auth, email, password);
+      toast({ title: "Account Created", description: "You have been signed in." });
+      router.push('/dashboard');
+    } catch (error: any) {
+      toast({ variant: "destructive", title: "Sign Up Failed", description: error.message });
+    } finally {
         setIsCreatingAccount(false);
-      });
+    }
   };
 
   return (

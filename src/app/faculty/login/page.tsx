@@ -10,16 +10,18 @@ import { Label } from "@/components/ui/label";
 import { useAuth } from "@/firebase";
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from "firebase/auth";
 import { Loader2 } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 export default function FacultyLoginPage() {
   const { toast } = useToast();
   const auth = useAuth();
+  const router = useRouter();
   const [email, setEmail] = useState("gxsaksham@gmail.com");
   const [password, setPassword] = useState("gehu@123");
   const [isLoading, setIsLoading] = useState(false);
   const [isCreatingAccount, setIsCreatingAccount] = useState(false);
 
-  const handleSignIn = () => {
+  const handleSignIn = async () => {
     if (email !== "gxsaksham@gmail.com") {
       toast({ variant: "destructive", title: "Invalid Email", description: "This email address is not authorized for faculty login." });
       return;
@@ -29,19 +31,18 @@ export default function FacultyLoginPage() {
       return;
     }
     setIsLoading(true);
-    signInWithEmailAndPassword(auth, email, password)
-      .then(() => {
-        toast({ title: "Signed In", description: "Welcome back, faculty member!" });
-      })
-      .catch((error) => {
-        toast({ variant: "destructive", title: "Sign In Failed", description: error.message });
-      })
-      .finally(() => {
-        setIsLoading(false);
-      });
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      toast({ title: "Signed In", description: "Welcome back, faculty member!" });
+      router.push('/dashboard');
+    } catch (error: any) {
+      toast({ variant: "destructive", title: "Sign In Failed", description: error.message });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const handleCreateAccount = () => {
+  const handleCreateAccount = async () => {
      if (email !== "gxsaksham@gmail.com") {
       toast({ variant: "destructive", title: "Unauthorized", description: "This email cannot be used to create a faculty account." });
       return;
@@ -51,16 +52,15 @@ export default function FacultyLoginPage() {
       return;
     }
     setIsCreatingAccount(true);
-    createUserWithEmailAndPassword(auth, email, password)
-     .then(() => {
-        toast({ title: "Account Created", description: "You have been signed in." });
-      })
-      .catch((error) => {
-        toast({ variant: "destructive", title: "Sign Up Failed", description: error.message });
-      })
-      .finally(() => {
-        setIsCreatingAccount(false);
-      });
+    try {
+      await createUserWithEmailAndPassword(auth, email, password);
+      toast({ title: "Account Created", description: "You have been signed in." });
+      router.push('/dashboard');
+    } catch (error: any) {
+      toast({ variant: "destructive", title: "Sign Up Failed", description: error.message });
+    } finally {
+      setIsCreatingAccount(false);
+    }
   };
 
   return (
