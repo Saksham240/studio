@@ -14,11 +14,16 @@ import { Loader2 } from "lucide-react";
 export default function FacultyLoginPage() {
   const { toast } = useToast();
   const auth = useAuth();
-  const [email, setEmail] = useState("faculty@test.com");
+  const [email, setEmail] = useState("gxsaksham@gmail.com");
   const [password, setPassword] = useState("gehu@123");
   const [isLoading, setIsLoading] = useState(false);
 
   const handleSignIn = async () => {
+    if (email !== "gxsaksham@gmail.com") {
+      toast({ variant: "destructive", title: "Invalid Email", description: "This email address is not authorized for faculty login." });
+      return;
+    }
+
     if (!email || !password) {
       toast({ variant: "destructive", title: "Missing fields", description: "Please enter both email and password." });
       return;
@@ -49,7 +54,7 @@ export default function FacultyLoginPage() {
             <Input
               id="email"
               type="email"
-              placeholder="faculty@example.com"
+              placeholder="gxsaksham@gmail.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               disabled={isLoading}
