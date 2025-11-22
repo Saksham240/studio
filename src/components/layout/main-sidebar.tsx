@@ -43,13 +43,11 @@ const navItems = [
 
 const studentNavItems = [
     { href: "/student/login", label: "Student Login", icon: User },
-    { href: "/student/register-biometric", label: "Biometric Setup", icon: Fingerprint },
     { href: "/student/mark-attendance", label: "Mark Attendance", icon: Camera },
 ]
 
 const facultyNavItems = [
     { href: "/faculty/login", label: "Faculty Login", icon: GraduationCap },
-    { href: "/faculty/register-biometric", label: "Biometric Setup", icon: Fingerprint },
     { href: "/faculty/mark-attendance", label: "Generate QR", icon: QrCode },
     { href: "/faculty/view-attendance", label: "View Attendance", icon: ClipboardList },
 ]

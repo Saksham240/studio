@@ -5,6 +5,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { GraduationCap, User, Flame } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Info } from "lucide-react";
 
 export default function LandingPage() {
   return (
@@ -50,6 +52,19 @@ export default function LandingPage() {
           </CardContent>
         </Card>
       </div>
+       <div className="w-full max-w-4xl mt-8">
+            <Alert>
+              <Info className="h-4 w-4" />
+              <AlertTitle>Demo Credentials</AlertTitle>
+              <AlertDescription>
+                For faculty login, you can create an account with the following credentials:
+                <br />
+                <strong>Email:</strong> gxsaksham@gmail.com
+                <br />
+                <strong>Password:</strong> gehu@123
+              </AlertDescription>
+            </Alert>
+        </div>
     </div>
   );
 }
