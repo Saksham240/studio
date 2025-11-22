@@ -8,7 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/firebase";
-import { signInWithEmailAndPassword } from "firebase/auth";
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from "firebase/auth";
 import { Loader2 } from "lucide-react";
 
 export default function FacultyLoginPage() {
@@ -17,26 +17,50 @@ export default function FacultyLoginPage() {
   const [email, setEmail] = useState("gxsaksham@gmail.com");
   const [password, setPassword] = useState("gehu@123");
   const [isLoading, setIsLoading] = useState(false);
+  const [isCreatingAccount, setIsCreatingAccount] = useState(false);
 
-  const handleSignIn = async () => {
+  const handleSignIn = () => {
     if (email !== "gxsaksham@gmail.com") {
       toast({ variant: "destructive", title: "Invalid Email", description: "This email address is not authorized for faculty login." });
       return;
     }
-
     if (!email || !password) {
       toast({ variant: "destructive", title: "Missing fields", description: "Please enter both email and password." });
       return;
     }
     setIsLoading(true);
-    try {
-      await signInWithEmailAndPassword(auth, email, password);
-      toast({ title: "Signed In", description: "Welcome back, faculty member!" });
-    } catch (error: any) {
-      toast({ variant: "destructive", title: "Sign In Failed", description: error.message });
-    } finally {
-      setIsLoading(false);
+    signInWithEmailAndPassword(auth, email, password)
+      .then(() => {
+        toast({ title: "Signed In", description: "Welcome back, faculty member!" });
+      })
+      .catch((error) => {
+        toast({ variant: "destructive", title: "Sign In Failed", description: error.message });
+      })
+      .finally(() => {
+        setIsLoading(false);
+      });
+  };
+
+  const handleCreateAccount = () => {
+     if (email !== "gxsaksham@gmail.com") {
+      toast({ variant: "destructive", title: "Unauthorized", description: "This email cannot be used to create a faculty account." });
+      return;
     }
+    if (!email || !password) {
+      toast({ variant: "destructive", title: "Missing fields", description: "Please enter both email and password." });
+      return;
+    }
+    setIsCreatingAccount(true);
+    createUserWithEmailAndPassword(auth, email, password)
+     .then(() => {
+        toast({ title: "Account Created", description: "You have been signed in." });
+      })
+      .catch((error) => {
+        toast({ variant: "destructive", title: "Sign Up Failed", description: error.message });
+      })
+      .finally(() => {
+        setIsCreatingAccount(false);
+      });
   };
 
   return (
@@ -57,7 +81,7 @@ export default function FacultyLoginPage() {
               placeholder="gxsaksham@gmail.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              disabled={isLoading}
+              disabled={isLoading || isCreatingAccount}
             />
           </div>
           <div className="space-y-2">
@@ -67,13 +91,19 @@ export default function FacultyLoginPage() {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              disabled={isLoading}
+              disabled={isLoading || isCreatingAccount}
             />
           </div>
-          <Button onClick={handleSignIn} disabled={isLoading} className="w-full">
-            {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Sign In
-          </Button>
+          <div className="flex flex-col space-y-2">
+            <Button onClick={handleSignIn} disabled={isLoading || isCreatingAccount}>
+              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Sign In
+            </Button>
+            <Button onClick={handleCreateAccount} variant="secondary" disabled={isLoading || isCreatingAccount}>
+                {isCreatingAccount && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Create Account
+            </Button>
+          </div>
         </CardContent>
       </Card>
     </div>

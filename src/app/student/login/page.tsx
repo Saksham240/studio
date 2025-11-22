@@ -19,38 +19,40 @@ export default function StudentLoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [isCreatingAccount, setIsCreatingAccount] = useState(false);
 
-  const handleSignIn = async () => {
+  const handleSignIn = () => {
     if (!email || !password) {
       toast({ variant: "destructive", title: "Missing fields", description: "Please enter both email and password." });
       return;
     }
     setIsLoading(true);
-    try {
-      await signInWithEmailAndPassword(auth, email, password);
-      toast({ title: "Signed In", description: "Welcome back!" });
-      // Redirect is handled by the AuthProvider in layout
-    } catch (error: any) {
-      toast({ variant: "destructive", title: "Sign In Failed", description: error.message });
-    } finally {
-      setIsLoading(false);
-    }
+    signInWithEmailAndPassword(auth, email, password)
+      .then(() => {
+        toast({ title: "Signed In", description: "Welcome back!" });
+      })
+      .catch((error) => {
+        toast({ variant: "destructive", title: "Sign In Failed", description: error.message });
+      })
+      .finally(() => {
+        setIsLoading(false);
+      });
   };
 
-  const handleCreateAccount = async () => {
+  const handleCreateAccount = () => {
     if (!email || !password) {
       toast({ variant: "destructive", title: "Missing fields", description: "Please enter both email and password." });
       return;
     }
     setIsCreatingAccount(true);
-    try {
-      await createUserWithEmailAndPassword(auth, email, password);
-      toast({ title: "Account Created", description: "You have been signed in." });
-      // Redirect is handled by the AuthProvider in layout
-    } catch (error: any) {
-      toast({ variant: "destructive", title: "Sign Up Failed", description: error.message });
-    } finally {
-      setIsCreatingAccount(false);
-    }
+    createUserWithEmailAndPassword(auth, email, password)
+      .then(() => {
+        toast({ title: "Account Created", description: "You have been signed in." });
+      })
+      .catch((error) => {
+        toast({ variant: "destructive", title: "Sign Up Failed", description: error.message });
+      })
+      .finally(() => {
+        setIsCreatingAccount(false);
+      });
   };
 
   return (
