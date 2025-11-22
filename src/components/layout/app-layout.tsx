@@ -31,13 +31,10 @@ function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     const isPublicRoute = publicRoutes.includes(pathname);
-    const isAuthRoute = authRoutes.includes(pathname);
 
     if (!user && !isPublicRoute) {
       router.push("/"); // Redirect to landing if not logged in and not on a public page
-    } else if (user && (isAuthRoute || pathname === "/")) {
-       router.push("/dashboard"); // Redirect logged-in users from login/landing pages to dashboard
-    }
+    } 
 
   }, [user, isUserLoading, pathname, router]);
 
@@ -51,6 +48,10 @@ function AuthProvider({ children }: { children: React.ReactNode }) {
   
   if (publicRoutes.includes(pathname) && !user) {
     return <>{children}</>;
+  }
+  
+  if (pathname === "/" && user) {
+     return <>{children}</>;
   }
 
   return (
