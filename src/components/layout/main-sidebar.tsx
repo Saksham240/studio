@@ -44,7 +44,6 @@ const navItems = [
 const studentNavItems = [
     { href: "/student/login", label: "Student Login", icon: User },
     { href: "/student/mark-attendance", label: "Mark Attendance", icon: Camera },
-    { href: "/auth/face-id-setup", label: "Face ID Setup", icon: UserCheck },
 ]
 
 const facultyNavItems = [

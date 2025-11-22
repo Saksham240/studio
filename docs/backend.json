@@ -122,11 +122,6 @@
           "type": "string",
           "format": "date-time",
           "description": "Timestamp when the attendance was marked."
-        },
-        "verificationPhoto": {
-          "type": "string",
-          "format": "uri",
-          "description": "URL of the photo taken for verification."
         }
       },
       "required": [
